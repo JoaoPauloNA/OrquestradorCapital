@@ -1,0 +1,16 @@
+[LE]
+cli = "codex"
+modelo = "gpt-6.2-sol"
+esforco = "medium"
+subagentes = true
+
+[SA]
+modo = "subagente-do-LE"
+
+[QA1]
+cli = "claude"
+modelo = "sonnet"
+esforco = "medium"
+
+[QA2]
+ativo = false

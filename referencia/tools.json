@@ -1,0 +1,522 @@
+[
+  {
+    "name": "perfil_ler",
+    "description": "Lê papeis.toml padrão e sobrescrita local, sem iniciar agentes.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "perfil_validar",
+    "description": "Confere o perfil e os catálogos locais. Somente com testar_acesso faz uma chamada real ao modelo do papel indicado. Pode consumir cota.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "testar_acesso": {
+          "type": "string",
+          "description": "Opcional. Papel Codex ou Claude para uma chamada de teste autorizada pelo usuário, por exemplo LE ou QA1."
+        }
+      },
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "delegado_reservar",
+    "description": "Valida o brief antes de reservar. LE exige revisores obrigatórios configurados. Uma reserva por ciclo, com teto global e correlação idempotente. Consome cota apenas na primeira reserva.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "ciclo": {
+          "type": "string",
+          "description": "Número ou ID do ciclo original; sufixos numéricos convergem para o mesmo ciclo."
+        },
+        "papel": {
+          "enum": [
+            "LE",
+            "SA",
+            "QA1",
+            "QA2"
+          ],
+          "type": "string"
+        },
+        "brief": {
+          "type": "string",
+          "description": "BRIEF-*.md existente diretamente na pasta do fluxo."
+        },
+        "correlacao": {
+          "type": "string",
+          "description": "ID estável da chamada, reutilizado após compactação."
+        },
+        "pid": {
+          "minimum": 1,
+          "description": "PID opcional do processo associado à reserva.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ciclo",
+        "papel",
+        "brief",
+        "correlacao"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "delegado_liberar",
+    "description": "Libera reserva com motivo; recuperar exige PID ausente ou prazo vencido. Contadores permanecem consumidos.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "correlacao": {
+          "type": "string",
+          "description": "ID estável da chamada, reutilizado após compactação."
+        },
+        "motivo": {
+          "minLength": 1,
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "recuperar": {
+          "type": "boolean",
+          "description": "Exige PID ausente ou prazo vencido e registra recuperação."
+        }
+      },
+      "required": [
+        "correlacao",
+        "motivo"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "entrega_congelar",
+    "description": "Grava manifesto SHA-256 de arquivos Git rastreados e não ignorados, HEAD e status, dentro da raiz permitida.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "ciclo": {
+          "type": "string",
+          "description": "Número ou ID do ciclo original; sufixos numéricos convergem para o mesmo ciclo."
+        },
+        "repositorio": {
+          "type": "string",
+          "description": "Caminho absoluto ou relativo à raiz de repositórios permitida."
+        },
+        "correlacao": {
+          "type": "string",
+          "description": "ID estável da chamada, reutilizado após compactação."
+        }
+      },
+      "required": [
+        "ciclo",
+        "repositorio",
+        "correlacao"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "entrega_verificar",
+    "description": "Compara entrega atual com manifesto persistente e lista alterações de conteúdo, arquivos, HEAD e status.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "ciclo": {
+          "type": "string",
+          "description": "Número ou ID do ciclo original; sufixos numéricos convergem para o mesmo ciclo."
+        }
+      },
+      "required": [
+        "ciclo"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "relatorio_validar",
+    "description": "Valida JSON, verdict, critérios com evidência e achados QA P0–P3; indica volta_ao_sa.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "arquivo": {
+          "type": "string",
+          "description": "Nome relativo na pasta do fluxo, BRIEF-*.md ou RELATORIO-*.json."
+        }
+      },
+      "required": [
+        "arquivo"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "brief_validar",
+    "description": "Valida os oito blocos ordenados, Java 25 quando Java aparece e pastas permitidas para escrita.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "arquivo": {
+          "type": "string",
+          "description": "Nome relativo na pasta do fluxo, BRIEF-*.md ou RELATORIO-*.json."
+        }
+      },
+      "required": [
+        "arquivo"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "revisores_exigidos",
+    "description": "Confere o BRIEF-CP e os revisores exigidos. Retorna PENDENTE para brief inválido ou configuração ausente.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "arquivo": {
+          "type": "string",
+          "description": "Nome relativo na pasta do fluxo, BRIEF-*.md ou RELATORIO-*.json."
+        }
+      },
+      "required": [
+        "arquivo"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fluxo_estado",
+    "description": "Lista ciclos numerados e Harness como barra-fluxo 0.5.1, etapas, rodadas, reservas, contadores e próximo passo.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "agente_preparar",
+    "description": "Valida o brief e apresenta ao CP o candidato para uma tarefa textual. Não dispara nem reserva. adaptativo usa avaliações, custo e histórico entre candidatos permitidos. Para avaliar estética anexe capturas reais e confira os hashes.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ciclo": {
+          "type": "string",
+          "description": "Número ou ID do ciclo original; sufixos numéricos convergem para o mesmo ciclo."
+        },
+        "papel": {
+          "enum": [
+            "LE",
+            "SA",
+            "QA1",
+            "QA2"
+          ],
+          "type": "string"
+        },
+        "brief": {
+          "type": "string",
+          "description": "BRIEF-*.md existente diretamente na pasta do fluxo."
+        },
+        "correlacao": {
+          "type": "string",
+          "description": "ID estável da chamada, reutilizado após compactação."
+        },
+        "adaptativo": {
+          "type": "boolean"
+        },
+        "capturas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "QA1 ou QA2. Nomes simples de PNG na subpasta capturas do fluxo. A confirmação envia as imagens ao modelo."
+        }
+      },
+      "required": [
+        "ciclo",
+        "papel",
+        "brief",
+        "correlacao"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "agente_executar",
+    "description": "Com aprovação do CP, envia o texto do brief e eventuais imagens aprovadas ao modelo escolhido. Pode consumir cota. Não edita arquivos. Consulte pela correlação.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmacao": {
+          "type": "string"
+        },
+        "autorizado_cp": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "confirmacao",
+        "autorizado_cp"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "agente_consultar",
+    "description": "Consulta uma delegação e seu resultado pela correlação. Verifica se há execuções órfãs.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "correlacao": {
+          "type": "string",
+          "description": "ID estável da chamada, reutilizado após compactação."
+        }
+      },
+      "required": [
+        "correlacao"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "agente_cancelar",
+    "description": "Solicita cancelamento sem repetir ou devolver cota.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "correlacao": {
+          "type": "string",
+          "description": "ID estável da chamada, reutilizado após compactação."
+        }
+      },
+      "required": [
+        "correlacao"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "projeto_metricas",
+    "description": "Resume avaliações, desempenho, tokens e custos disponíveis na pasta de fluxo, sem textos das execuções.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "qualidade_listar",
+    "description": "Lista qualidade, aceite, custo em tokens e retrabalho por entrega para comparar o mesmo escopo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "qualidade_registrar",
+    "description": "Registra ou substitui o par tarefa e modo. Inclua revisão, correções e todo o custo até o aceite. Use null para o que não mediu e cite evidência visual nas observações.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "tarefa": {
+          "type": "string"
+        },
+        "modo": {
+          "type": "string",
+          "enum": [
+            "direto",
+            "orquestrado"
+          ]
+        },
+        "funcional": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "estetica": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "usabilidade": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "aceita": {
+          "type": "boolean"
+        },
+        "minutos_usuario": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "rodadas_agente": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intervencoes_usuario": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_externos": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Tokens fora das execuções vinculadas. Use zero se nenhum, null se desconhecido."
+        },
+        "tokens_retrabalho": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Parcela do total já contado, sem duplicar."
+        },
+        "execucoes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observacoes": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tarefa",
+        "modo",
+        "funcional",
+        "aceita",
+        "rodadas_agente",
+        "intervencoes_usuario",
+        "execucoes",
+        "observacoes"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

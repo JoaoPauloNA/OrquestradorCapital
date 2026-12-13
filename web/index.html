@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Orquestrador Capital</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <div class="layout">
+    <aside class="rail">
+      <div class="brand">
+        <span class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span><strong>Orquestrador</strong><small>CAPITAL</small></span>
+      </div>
+
+      <div class="rail-project">
+        <p class="rail-label">Projeto</p>
+        <p id="project-name">Carregando…</p>
+      </div>
+
+      <nav aria-label="Painel do projeto" id="navigation" hidden>
+        <button class="rail-button" type="button" data-view="roles" aria-controls="role-list">
+          <span class="icon icon-roles" aria-hidden="true"></span>
+          Papéis
+        </button>
+        <div class="role-list" id="role-list"></div>
+        <button class="rail-button" type="button" data-view="catalog">
+          <span class="icon icon-catalog" aria-hidden="true"></span>
+          Catálogo
+        </button>
+        <button class="rail-button" type="button" data-view="limits">
+          <span class="icon icon-limits" aria-hidden="true"></span>
+          Limites
+        </button>
+        <button class="rail-button" type="button" data-view="executions">
+          <span class="icon icon-executions" aria-hidden="true"></span>
+          Execuções
+        </button>
+        <button class="rail-button" type="button" data-view="metrics">
+          <span class="icon icon-metrics" aria-hidden="true"></span>
+          Desempenho
+        </button>
+        <button class="rail-button" type="button" data-view="quality">
+          <span class="icon icon-quality" aria-hidden="true"></span>
+          Qualidade
+        </button>
+      </nav>
+      <p class="rail-foot"><span class="local-dot" aria-hidden="true"></span>Painel local</p>
+    </aside>
+
+    <main id="conteudo" tabindex="-1">
+      <div class="topbar" id="topbar" hidden>
+        <p class="save-status" id="save-status"></p>
+        <div class="topbar-actions">
+          <button class="button" type="button" id="save">Salvar perfil</button>
+          <button class="button button-primary" type="button" id="apply">Aplicar papeis.toml</button>
+        </div>
+      </div>
+
+      <div class="main-inner">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="error" class="notice notice-error" role="alert" hidden></div>
+        <section id="loading" class="loading">
+          <h1>Painel do projeto</h1>
+          <p id="loading-message" role="status">Carregando configuração local…</p>
+          <button class="button" id="retry" type="button" hidden>Tentar novamente</button>
+        </section>
+        <section id="screen" aria-labelledby="screen-title" hidden></section>
+        <noscript><p>Ative o JavaScript para acessar o painel local.</p></noscript>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="apply-dialog" aria-labelledby="apply-title">
+    <form id="apply-form">
+      <div class="dialog-heading">
+        <h2 id="apply-title">Aplicar papeis.toml</h2>
+        <button class="button button-icon" type="button" id="close-apply" aria-label="Fechar">×</button>
+      </div>
+      <p>Escolha o candidato que o projeto vai usar para cada papel ativo.</p>
+      <p id="apply-warning" class="notice" hidden></p>
+      <div class="apply-fields" id="apply-fields"></div>
+      <p class="notice notice-error" id="apply-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="cancel-apply">Cancelar</button>
+        <button class="button button-primary" type="submit" id="confirm-apply">Gravar papeis.toml</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

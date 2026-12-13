@@ -1,0 +1,12 @@
+/target/
+/fluxo/
+/referencia/*.txt
+.DS_Store
+
+.orquestrador/
+.env*
+*.sqlite*
+*.log
+__pycache__/
+.claude/
+.mcp.json

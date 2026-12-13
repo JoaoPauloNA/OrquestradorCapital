@@ -1,0 +1,24 @@
+name: Regressão do Orquestrador
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - run: node --check web/app.js
+      - run: python3 tests/presets_painel.py
+        env:
+          BRAVE_BINARY: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome

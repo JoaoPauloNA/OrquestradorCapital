@@ -1,0 +1,23 @@
+[package]
+name = "orquestrador"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.89"
+
+[dependencies]
+base64 = "0.23"
+png = "0.18"
+axum = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+getrandom = "0.4"
+libc = "0.2"
+regex = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+rustix = { version = "1", features = ["fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros"] }
+toml_edit = "0.25"
+unicode-normalization = "0.1"
